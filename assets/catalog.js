@@ -15,6 +15,7 @@
  */
 /* 游戏类型：name 为筛选按钮与卡片上显示的中文名，en 为业内通用缩写，desc 用于按钮悬停说明 */
 const GENRES = [
+  { name: "休闲", en: "CAS", desc: "Casual：轻松骑行、收集与探索" },
   { name: "竞速", en: "RAC", desc: "Racing：赛车、卡丁车、开放世界驾驶" },
   { name: "射击", en: "STG", desc: "Shooting：大逃杀、坦克对战、载具射击" },
   { name: "平台跳跃", en: "ACT", desc: "Platformer：横版跑跳闯关" },
@@ -26,6 +27,20 @@ const GENRES = [
 
 // 仅列出已上架的游戏。
 const GAMES = [
+  {
+    id: "pelican",
+    title: "鹈鹕逐浪",
+    en: "PELICAN CRUISE",
+    url: "pelican.html",
+    cover: "covers/pelican.webp",
+    desc: "陪小鹈鹕从沙滩骑到灯塔，途经海滨小镇和跨海大桥。沿途换道收鱼，跳起展翅接住金鱼。",
+    category: "3D",
+    genre: "休闲",
+    tags: ["海岸骑行", "收集", "多视角", "支持手机"],
+    added: "2026-12-14",
+    colors: ["#ffb947", "#008cac"],
+    glyph: "浪"
+  },
   {
     id: "tanke3d",
     title: "坦克大战 3D",

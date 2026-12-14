@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#72c9e6">
+  <title>鹈鹕逐浪 · 三省街机</title>
+  <link rel="icon" href="assets/rukawa-avatar.png">
+  <link rel="stylesheet" href="assets/pelican/style.css">
+  <link rel="modulepreload" href="assets/vendor/three/three.module.min.js">
+</head>
+<body data-screen="intro">
+  <canvas id="world" aria-label="鹈鹕的海岸骑行赛道"></canvas>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="fish" viewBox="0 0 32 24"><path fill="#ffb737" d="M2 5l7 4q12-13 21 3Q21 27 9 15l-7 4 2-7z"/><circle cx="22" cy="10" r=".8"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M5 11a7 7 0 0114 0l2 6H3zm7-9v2m-2 16q2 3 4 0"/></symbol>
+    <symbol id="jump" viewBox="0 0 24 24"><path d="M12 17V3M5 10l7-7 7 7M4 21h16"/></symbol>
+  </svg>
+  <div id="wind" aria-hidden="true"></div>
+  <header>
+    <a class="pill home" href="./"><svg><use href="#back"/></svg>三省街机</a>
+    <div class="pill stats riding">
+      <svg><use href="#fish"/></svg><b id="score">0</b><span id="meter">0 m</span>
+      <progress max="1000" value="0"></progress>
+    </div>
+    <nav>
+      <button class="riding" id="view" title="切换视角 (C)" aria-label="切换视角"><svg><use href="#camera"/></svg></button>
+      <button class="riding" id="light" title="切换时段 (N)" aria-label="切换时段"><svg><use href="#sun"/></svg></button>
+      <button id="sound" title="开关声音 (M)" aria-label="开关声音"><svg><use href="#volume"/></svg></button>
+      <button id="help" aria-label="玩法说明">?</button>
+      <button class="riding" id="stop" title="暂停 (P)" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <div class="brand">
+      <div class="mark"><i></i> PELICAN CRUISE <i></i></div>
+      <h1>鹈鹕逐浪</h1>
+    </div>
+    <div class="launch">
+      <button class="primary" id="start" disabled>加载海岸…</button>
+      <button id="record" aria-label="查看骑行纪录"></button>
+    </div>
+  </main>
+  <div class="riding hud">
+    <div class="speed"><b id="speed">18</b> KM/H</div>
+    <div class="keys"><kbd>A</kbd><kbd>D</kbd> 换道　<kbd>W</kbd><kbd>S</kbd> 调速　<kbd>空格</kbd> 跳跃　<kbd>T</kbd> 展翅　<kbd>B</kbd> 车铃</div>
+    <div id="stick"><i></i></div>
+    <div class="actions">
+      <button id="ring" aria-label="车铃"><svg><use href="#bell"/></svg></button>
+      <button id="flap">展翅</button>
+      <button id="leap" class="primary" aria-label="跳跃"><svg><use href="#jump"/></svg></button>
+    </div>
+  </div>
+  <div class="riding feedback">
+    <div id="chain"><span id="combo"></span><b id="multiple"></b></div>
+    <div id="district"><span id="stageName"></span><svg><use href="#fish"/></svg><b id="stageGold"></b></div>
+    <div id="power" hidden>
+      <canvas width="80" height="80" aria-hidden="true"></canvas>
+      <span id="powerName"></span><b id="powerDistance"></b>
+    </div>
+    <div id="jumpHint" hidden>↑　跳起接金鱼</div>
+    <div id="points"></div>
+  </div>
+  <div id="note" role="status"></div>
+  <dialog>
+    <h2></h2>
+    <div id="instructions" tabindex="0" aria-label="玩法与操作">
+      <p>骑行 1 公里，躲开螃蟹和路障，跳过沙堆。撞上障碍只会减速。</p>
+      <p>换道选取一件道具，最多持续 60 米。</p>
+      <ul class="powerList">
+        <li data-power="magnet"><b>磁铁</b>吸来三条车道的蓝鱼</li>
+        <li data-power="shield"><b>护盾</b>抵消一次碰撞减速</li>
+        <li data-power="turbo"><b>冲刺</b>自动提速，仍可刹车</li>
+      </ul>
+      <p>蓝鱼 1 分，跳起接金鱼 5 分。连收 4、8、15 条时分别升至 2、3、5 倍，漏鱼重置。时速达到 30 公里，每条鱼额外加 1 分。</p>
+      <p>每段有 5 条金鱼。跳起后，在接到金鱼前按 T 或点「展翅」，每次额外加 8 分。</p>
+      <p>完赛获得 1 星，160 分得 2 星，400 分得 3 星。</p>
+      <p><b>手机</b>　摇杆控制速度和方向，也可左右滑动换道、上滑跳跃。长按后拖动可环绕查看。</p>
+      <p><b>键盘</b>　用 WASD 或方向键换道和调速，空格跳跃，T 展翅，B 按铃，H 鸟鸣。</p>
+      <p>C 切换视角，N 切换时段，M 开关声音，P 暂停。鼠标拖动环绕，滚轮缩放。</p>
+    </div>
+    <section id="result">
+      <div id="stars"></div>
+      <strong id="total"></strong>
+      <div id="detail">
+        <span><b id="caught"></b>收集鱼数</span>
+        <span><b id="longest"></b>最高连收</span>
+        <span><b id="elapsed"></b>骑行用时</span>
+      </div>
+      <div id="stamps" aria-label="各段金鱼收集数"></div>
+      <p id="tricks"></p>
+      <div id="targets"></div>
+    </section>
+    <section id="history">
+      <p id="bests"></p>
+      <ol></ol>
+    </section>
+    <button class="primary" id="resume">继续骑行</button>
+    <div class="restart">
+      <button id="replay">原路再战</button>
+      <button id="reset">返回起点</button>
+    </div>
+  </dialog>
+  <noscript>请启用 JavaScript，再开始骑行。</noscript>
+  <script type="module" src="assets/pelican/game.js"></script>
+</body>
+</html>
